@@ -829,3 +829,51 @@ const updateActiveSection = () => {
 window.addEventListener('scroll', updateActiveSection, { passive: true });
 
 updateActiveSection();
+
+/* =========================================
+   FIRST-SESSION LEGAL DISCLAIMER
+   ========================================= */
+
+(() => {
+    const disclaimer = document.querySelector('#disclaimerModal');
+    const acceptButton = document.querySelector('#disclaimerAccept');
+
+    if (!disclaimer || !acceptButton) return;
+
+    const sessionKey = 'alshanLegalDisclaimerAccepted';
+
+    // Check whether the visitor has accepted during this tab session.
+    let alreadyAccepted = false;
+
+    try {
+        alreadyAccepted = sessionStorage.getItem(sessionKey) === 'true';
+    } catch (error) {
+        // If session storage is unavailable, show the disclaimer.
+        console.warn('Session storage is unavailable.', error);
+    }
+
+    // Show the disclaimer only if it has not been accepted this session.
+    if (!alreadyAccepted) {
+        disclaimer.showModal();
+        // Prevent the acknowledgement button from receiving initial focus.
+    requestAnimationFrame(() => {
+        acceptButton.blur();
+    });
+    }
+
+    // Require acknowledgement: Escape must not dismiss the disclaimer.
+    disclaimer.addEventListener('cancel', event => {
+        event.preventDefault();
+    });
+
+    // Record acceptance for the current tab session.
+    acceptButton.addEventListener('click', () => {
+        try {
+            sessionStorage.setItem(sessionKey, 'true');
+        } catch (error) {
+            console.warn('Could not save disclaimer acknowledgement.', error);
+        }
+
+        disclaimer.close();
+    });
+})();
